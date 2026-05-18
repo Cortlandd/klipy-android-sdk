@@ -108,7 +108,6 @@ fun HomeScreen(
             settings = state.pickerSettings,
             onDismiss = { reducer.postAction(HomeAction.SettingsDismissed) },
             onThemeModeChanged = { reducer.postAction(HomeAction.ThemeModeChanged(it)) },
-            onColumnsChanged = { reducer.postAction(HomeAction.ColumnsChanged(it)) },
             onDefaultFeedChanged = { reducer.postAction(HomeAction.DefaultFeedChanged(it)) },
             onCustomColorsChanged = { reducer.postAction(HomeAction.CustomColorsChanged(it)) },
             onSearchVisibilityChanged = { reducer.postAction(HomeAction.SearchVisibilityChanged(it)) },
@@ -125,7 +124,6 @@ private fun PickerSettingsSheet(
     settings: PickerDemoSettings,
     onDismiss: () -> Unit,
     onThemeModeChanged: (KlipyPickerThemeMode) -> Unit,
-    onColumnsChanged: (Int) -> Unit,
     onDefaultFeedChanged: (DemoPickerDefaultFeed) -> Unit,
     onCustomColorsChanged: (Boolean) -> Unit,
     onSearchVisibilityChanged: (Boolean) -> Unit,
@@ -159,18 +157,6 @@ private fun PickerSettingsSheet(
                             selected = settings.themeMode == mode,
                             onClick = { onThemeModeChanged(mode) },
                             label = { Text(mode.label) }
-                        )
-                    }
-                }
-            }
-
-            SettingsSection(title = "Columns") {
-                ChipRow {
-                    listOf(2, 3, 4).forEach { columns ->
-                        FilterChip(
-                            selected = settings.columns == columns,
-                            onClick = { onColumnsChanged(columns) },
-                            label = { Text("$columns columns") }
                         )
                     }
                 }
@@ -334,7 +320,7 @@ private val DemoPickerDefaultFeed.label: String
 private fun PickerDemoSettings.summary(): String {
     val mediaSummary = mediaTypes.joinToString { it.singularName() }
     return "Theme: ${themeMode.label} • " +
-        "Columns: $columns • Feed: ${defaultFeed.label} • " +
+        "Feed: ${defaultFeed.label} • " +
         "Search: ${if (showSearch) "On" else "Off"} • " +
         "Confirm: ${if (showConfirmationScreen) "On" else "Off"} • " +
         "Gap: ${itemSpacingDp}dp • " +

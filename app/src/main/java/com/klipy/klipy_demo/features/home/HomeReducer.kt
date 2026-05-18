@@ -30,10 +30,6 @@ class HomeReducer : Reducer<HomeState, HomeAction, HomeEffect>() {
                 state { it.copy(pickerSettings = it.pickerSettings.copy(themeMode = action.mode)) }
             }
 
-            is HomeAction.ColumnsChanged -> {
-                state { it.copy(pickerSettings = it.pickerSettings.copy(columns = action.columns)) }
-            }
-
             is HomeAction.DefaultFeedChanged -> {
                 state { it.copy(pickerSettings = it.pickerSettings.copy(defaultFeed = action.feed)) }
             }

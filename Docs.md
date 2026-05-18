@@ -306,7 +306,6 @@ class ChatFragment : Fragment(), KlipyPickerListener {
                 MediaType.CLIP,
                 MediaType.MEME
             ),
-            columns = 3,
             showTrending = true,
             showRecents = false,
             showSearch = true,
@@ -353,7 +352,6 @@ dialog.show(childFragmentManager, "klipy_picker")
 `KlipyPickerConfig` currently supports:
 
 - `mediaTypes`
-- `columns`
 - `showTrending`
 - `showRecents`
 - `showSearch`
@@ -368,7 +366,6 @@ Example:
 ```kotlin
 val config = KlipyPickerConfig(
     mediaTypes = listOf(MediaType.GIF, MediaType.STICKER, MediaType.CLIP),
-    columns = 3,
     showTrending = true,
     showRecents = true,
     showSearch = true,

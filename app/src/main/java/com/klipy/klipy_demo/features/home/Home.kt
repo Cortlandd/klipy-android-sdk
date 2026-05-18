@@ -21,12 +21,11 @@ enum class DemoPickerDefaultFeed {
 }
 
 data class PickerDemoSettings(
-    val columns: Int = 3,
-    val themeMode: KlipyPickerThemeMode = KlipyPickerThemeMode.AUTOMATIC,
+    val themeMode: KlipyPickerThemeMode = KlipyPickerThemeMode.DARK,
     val defaultFeed: DemoPickerDefaultFeed = DemoPickerDefaultFeed.TRENDING,
-    val useCustomColors: Boolean = false,
+    val useCustomColors: Boolean = true,
     val showSearch: Boolean = true,
-    val showConfirmationScreen: Boolean = false,
+    val showConfirmationScreen: Boolean = true,
     val itemSpacingDp: Int = 1,
     val mediaTypes: List<MediaType> = DemoMediaTypes
 ) {
@@ -50,7 +49,6 @@ data class PickerDemoSettings(
 
         return KlipyPickerConfig(
             mediaTypes = mediaTypes.ifEmpty { DemoMediaTypes },
-            columns = columns,
             showTrending = defaultFeed == DemoPickerDefaultFeed.TRENDING,
             showRecents = defaultFeed == DemoPickerDefaultFeed.RECENTS,
             showSearch = showSearch,
@@ -107,7 +105,6 @@ sealed interface HomeAction {
     data object PickerDismissed : HomeAction
     data class SearchTermUpdated(val term: String) : HomeAction
     data class ThemeModeChanged(val mode: KlipyPickerThemeMode) : HomeAction
-    data class ColumnsChanged(val columns: Int) : HomeAction
     data class DefaultFeedChanged(val feed: DemoPickerDefaultFeed) : HomeAction
     data class CustomColorsChanged(val enabled: Boolean) : HomeAction
     data class SearchVisibilityChanged(val enabled: Boolean) : HomeAction

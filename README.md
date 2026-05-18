@@ -125,7 +125,6 @@ class ChatFragment : Fragment(R.layout.fragment_chat), KlipyPickerListener {
     private fun openKlipyPicker() {
         val config = KlipyPickerConfig(
             mediaTypes = listOf(MediaType.GIF, MediaType.STICKER, MediaType.CLIP),
-            columns = 3,
             showRecents = true,
             showTrending = true,
             showSearch = true,
@@ -222,7 +221,6 @@ Typical usage from a Fragment:
 ```kotlin
 private fun openKlipyPicker() {
     val config = KlipyPickerConfig(
-        columns = 3,
         showRecents = true,
         showTrending = true,
         showSearch = true,

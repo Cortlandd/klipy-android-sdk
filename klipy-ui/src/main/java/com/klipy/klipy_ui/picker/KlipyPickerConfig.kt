@@ -8,7 +8,6 @@ import kotlinx.parcelize.Parcelize
  * Configuration for [KlipyPickerDialogFragment].
  *
  * @property mediaTypes Media tabs to show (GIF / STICKER / CLIP / MEME).
- * @property columns Number of columns to use in the grid.
  * @property showRecents Whether to include "recent" content as a source.
  * @property showTrending Whether to include "trending" content as a source.
  *                        If both [showRecents] and [showTrending] are true,
@@ -25,7 +24,6 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class KlipyPickerConfig(
     val mediaTypes: List<MediaType> = listOf(MediaType.GIF, MediaType.STICKER, MediaType.CLIP, MediaType.MEME),
-    val columns: Int = 3,
     val showRecents: Boolean = false,
     val showTrending: Boolean = true,
     val showSearch: Boolean = true,

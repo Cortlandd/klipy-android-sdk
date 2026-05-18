@@ -70,7 +70,6 @@ import kotlinx.coroutines.launch
  *   private fun openKlipyPicker() {
  *     val config = KlipyPickerConfig(
  *       mediaTypes = listOf(MediaType.GIF, MediaType.STICKER, MediaType.CLIP, MediaType.MEME),
- *       columns = 3,
  *       showRecents = false,
  *       showTrending = true,
  *       showSearch = true,
