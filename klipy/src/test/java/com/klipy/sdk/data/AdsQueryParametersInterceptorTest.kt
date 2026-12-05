@@ -116,6 +116,26 @@ class AdsQueryParametersInterceptorTest {
     }
 
     @Test
+    fun `anonymous client sends its installation identity without retired ad fields`() {
+        val interceptor = AdsQueryParametersInterceptor(
+            deviceInfoProvider = ConfiguredDeviceInfoProvider(deviceInfoProvider(), "installation-uuid"),
+            screenMeasurementsProvider = screenMeasurementsProvider(),
+            advertisingInfoProvider = DisabledAdvertisingInfoProvider
+        )
+        val chain = RecordingChain(
+            initialUrl = "https://api.klipy.com/api/v1/key/gifs/trending?page=1".toHttpUrl(),
+            invocation = Invocation.of(method("annotated"), emptyList<Any>())
+        )
+
+        interceptor.intercept(chain)
+
+        assertEquals("installation-uuid", chain.proceededRequest.url.queryParameter("customer_id"))
+        listOf("ad-ifa", "ad-yob", "ad-gender", "ad-app-version").forEach {
+            assertNull(chain.proceededRequest.url.queryParameter(it))
+        }
+    }
+
+    @Test
     fun `plain requests do not receive ad iframe parameter`() {
         val interceptor = AdsQueryParametersInterceptor(
             deviceInfoProvider = deviceInfoProvider(),

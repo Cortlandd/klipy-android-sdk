@@ -50,8 +50,8 @@ Add dependencies:
 
 ```kotlin
 dependencies {
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.13")
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.13")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.14")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14")
 }
 ```
 

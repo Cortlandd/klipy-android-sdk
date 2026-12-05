@@ -32,9 +32,9 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.13")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.14")
     // If you want the ready-made picker fragment, klipy-ui already depends on klipy.
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.13")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14")
 }
 ```
 Or
@@ -62,6 +62,26 @@ The SDK also sends a standard `User-Agent` header on API requests so Klipy can i
 `klipy-android-sdk (Android; community SDK)`
 
 When the device exposes a browser/WebView user agent, the SDK appends it after that identifier for compatibility with Klipy's advertisement and diagnostics flows.
+
+## Preserving your app's customer identity
+
+Use one client-wide installation ID for feeds, Recents and media actions. To keep
+advertising-ID collection disabled in an existing app:
+
+```kotlin
+val repository = KlipySdk.create(
+    context = context,
+    apiKey = appKey,
+    config = KlipyClientConfig(
+        customerId = persistedInstallationUuid,
+        collectAdvertisingId = false
+    )
+)
+```
+
+This avoids reading Android ID when a customer ID is supplied and avoids querying
+the advertising-ID service when disabled. Existing factory calls retain their
+previous defaults. The SDK no longer invents birth year, gender or app version.
 
 ## API response compatibility
 

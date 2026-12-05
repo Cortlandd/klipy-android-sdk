@@ -4,6 +4,11 @@ This changelog tracks the Klipy Android SDK release history and the commit-level
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-04
+
+- Add client-wide customer identity and an advertising-ID opt-out while preserving the existing factory overload.
+- Stop supplying invented birth year, gender and app-version values in ad requests.
+- Configure explicit Maven publications and JDK 17 JitPack builds for both SDK modules.
 - Accept both observed category API response formats: legacy string arrays and structured category records.
 - Retry failed media pages without skipping pages or permanently disabling pagination.
 - Return explicit API failures/incomplete payloads as errors, preserve valid empty responses, and propagate coroutine cancellation.
@@ -15,6 +20,7 @@ This changelog tracks the Klipy Android SDK release history and the commit-level
 - Handle inline HTML and HTTPS source URLs consistently, and avoid converting RecyclerView pixel dimensions to dp twice.
 - Reject stale queued ad/image callbacks after a cell is rebound or recycled.
 - Add opt-in, separately named SDK sample QA installations and on-device ad-host regression coverage.
+
 ## [0.1.13] - 2026-05-17
 
 - Add richer picker configuration with search visibility, selection confirmation, and item spacing controls.

@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    `maven-publish`
 }
 
 android {
@@ -29,6 +30,31 @@ android {
     }
     kotlinOptions {
         jvmTarget = "11"
+    }
+    publishing {
+        singleVariant("release") { withSourcesJar() }
+    }
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            register<MavenPublication>("release") {
+                from(components["release"])
+                artifactId = project.name
+                pom {
+                    name.set("Klipy Android SDK")
+                    description.set("Community-maintained Klipy media API client for Android")
+                    url.set("https://github.com/Cortlandd/klipy-android-sdk")
+                    licenses {
+                        license {
+                            name.set("Apache License 2.0")
+                            url.set("https://www.apache.org/licenses/LICENSE-2.0")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

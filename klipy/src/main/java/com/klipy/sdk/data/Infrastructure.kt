@@ -163,7 +163,6 @@ class AdsQueryParametersInterceptor(
                 }
             }
             .apply {
-                addQueryParameterIfMissing(originalUrl, APP_VERSION, "1.0")
                 addQueryParameterIfMissing(originalUrl, OS, "Android")
                 addQueryParameterIfMissing(originalUrl, OS_VERSION, Build.VERSION.RELEASE)
                 addQueryParameterIfMissing(originalUrl, MANUFACTURER, Build.MANUFACTURER)
@@ -194,10 +193,6 @@ class AdsQueryParametersInterceptor(
                 deviceInfoProvider.getNetworkOperator()?.let { op ->
                     addQueryParameterIfMissing(originalUrl, AD_MCCMNC, op)
                 }
-            }
-            .apply {
-                addQueryParameterIfMissing(originalUrl, AD_YOB, "1980")
-                addQueryParameterIfMissing(originalUrl, AD_GENDER, "M")
             }
 
         val newUrl = builder.build()
@@ -233,7 +228,6 @@ class AdsQueryParametersInterceptor(
         const val AD_MIN_HEIGHT = "ad-min-height"
         const val AD_MAX_HEIGHT = "ad-max-height"
         const val USER_AGENT = "User-Agent"
-        const val APP_VERSION = "ad-app-version"
         const val OS = "ad-os"
         const val OS_VERSION = "ad-osv"
         const val MANUFACTURER = "ad-make"
@@ -242,8 +236,6 @@ class AdsQueryParametersInterceptor(
         const val LOCALE = "locale"
         const val AD_DEVICE_WIDTH = "ad-device-w"
         const val AD_DEVICE_HEIGHT = "ad-device-h"
-        const val AD_YOB = "ad-yob"
-        const val AD_GENDER = "ad-gender"
         const val AD_PXRATIO = "ad-pxratio"
         const val AD_CARRIER = "ad-carrier"
         const val AD_MCCMNC = "ad-mccmnc"

@@ -30,11 +30,24 @@ object KlipySdk {
         context: Context,
         apiKey: String,
         enableLogging: Boolean = false
+    ): KlipyRepository = create(context, apiKey, KlipyClientConfig(), enableLogging)
+
+    /** Create a client with an installation identity and explicit advertising-ID behavior. */
+    @JvmStatic
+    fun create(
+        context: Context,
+        apiKey: String,
+        config: KlipyClientConfig,
+        enableLogging: Boolean = false
     ): KlipyRepository {
         val appContext = context.applicationContext
 
-        val advertisingInfoProvider = AdvertisingInfoProviderImpl(appContext)
-        val deviceInfoProvider = DeviceInfoProviderImpl(appContext)
+        val advertisingInfoProvider = if (config.collectAdvertisingId) {
+            AdvertisingInfoProviderImpl(appContext)
+        } else {
+            DisabledAdvertisingInfoProvider
+        }
+        val deviceInfoProvider = ConfiguredDeviceInfoProvider(DeviceInfoProviderImpl(appContext), config.customerId)
         val screenMeasurementsProvider = ScreenMeasurementsProviderImpl(appContext)
 
         val adsInterceptor = AdsQueryParametersInterceptor(

@@ -79,20 +79,37 @@ class MediaDataSourceRequestOptionsTest {
         assertNull(service.lastSearchRequest)
     }
 
-    private fun dataSource(service: RecordingMediaService): MediaDataSourceImpl =
+    @Test
+    fun `client identity is shared by feeds recents and all media actions`() = runBlocking {
+        val service = RecordingMediaService()
+        val source = dataSource(service, "installation-uuid")
+
+        listOf("trending", "recent", "happy").forEach {
+            source.getMediaData(it, MediaRequestOptions()).getOrThrow()
+        }
+        source.triggerShare("happy", ShareTriggerOptions()).getOrThrow()
+        source.triggerView("happy").getOrThrow()
+        source.report("happy", "test").getOrThrow()
+        source.hideFromRecent("happy").getOrThrow()
+
+        assertEquals(List(7) { "installation-uuid" }, service.customerIds)
+    }
+
+    private fun dataSource(service: RecordingMediaService, customerId: String? = null): MediaDataSourceImpl =
         MediaDataSourceImpl(
             apiCallHelper = apiCallHelper,
             mediaService = service,
             mediaItemMapper = mapper,
-            deviceInfoProvider = object : DeviceInfoProvider {
+            deviceInfoProvider = ConfiguredDeviceInfoProvider(object : DeviceInfoProvider {
                 override fun getDeviceId(): String = "device-123"
                 override fun getUserAgent(): String? = null
                 override fun getCarrier(): String? = null
                 override fun getNetworkOperator(): String? = null
-            }
+            }, customerId)
         )
 
     private class RecordingMediaService : MediaService {
+        val customerIds = mutableListOf<String>()
         var lastCategoriesLocale: String? = null
         var lastSearchRequest: SearchRequest? = null
         var lastRecentRequest: RecentRequest? = null
@@ -115,6 +132,7 @@ class MediaDataSourceRequestOptionsTest {
             perPage: Int
         ): Response<MediaItemResponseDto> {
             lastRecentRequest = RecentRequest(customerId, page, perPage)
+            customerIds += customerId
             return emptyMediaResponse()
         }
 
@@ -124,7 +142,10 @@ class MediaDataSourceRequestOptionsTest {
             customerId: String,
             locale: String?,
             formatFilter: String?
-        ): Response<MediaItemResponseDto> = emptyMediaResponse()
+        ): Response<MediaItemResponseDto> {
+            customerIds += customerId
+            return emptyMediaResponse()
+        }
 
         override suspend fun search(
             query: String,
@@ -135,6 +156,7 @@ class MediaDataSourceRequestOptionsTest {
             contentFilter: String?,
             formatFilter: String?
         ): Response<MediaItemResponseDto> {
+            customerIds += customerId
             lastSearchRequest = SearchRequest(
                 query = query,
                 page = page,
@@ -156,21 +178,30 @@ class MediaDataSourceRequestOptionsTest {
         ): Response<Any> {
             lastSharedSlug = slug
             lastShareRequest = request
+            customerIds += request.customerId
             return Response.success(Any())
         }
 
         override suspend fun triggerView(
             slug: String,
             request: TriggerViewRequestDto
-        ): Response<Any> = Response.success(Any())
+        ): Response<Any> {
+            customerIds += request.customerId
+            return Response.success(Any())
+        }
 
         override suspend fun report(
             slug: String,
             request: ReportRequestDto
-        ): Response<Any> = Response.success(Any())
+        ): Response<Any> {
+            customerIds += request.customerId
+            return Response.success(Any())
+        }
 
-        override suspend fun hideFromRecent(customerId: String, slug: String): Response<Any> =
-            Response.success(Any())
+        override suspend fun hideFromRecent(customerId: String, slug: String): Response<Any> {
+            customerIds += customerId
+            return Response.success(Any())
+        }
 
         private fun emptyMediaResponse(): Response<MediaItemResponseDto> =
             Response.success(
