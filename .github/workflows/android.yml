@@ -35,4 +35,4 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Verify the SDK and sample apps
-        run: ./gradlew :klipy:test :klipy:assembleRelease :klipy-ui:assembleRelease :app:compileDebugKotlin :demo:compileDebugKotlin
+        run: ./gradlew :klipy:test :klipy-ui:test :klipy:assembleRelease :klipy-ui:assembleRelease :app:compileDebugKotlin :demo:compileDebugKotlin -PklipyAdsSource=

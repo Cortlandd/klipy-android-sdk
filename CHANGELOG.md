@@ -4,6 +4,17 @@ This changelog tracks the Klipy Android SDK release history and the commit-level
 
 ## [Unreleased]
 
+- Accept both observed category API response formats: legacy string arrays and structured category records.
+- Retry failed media pages without skipping pages or permanently disabling pagination.
+- Return explicit API failures/incomplete payloads as errors, preserve valid empty responses, and propagate coroutine cancellation.
+- Run both core and UI unit suites in CI against the published renderer dependency.
+- Replace the conversation benchmark's failing hard-coded campaign seed with a self-contained, labeled test ad and intentional HTTPS anchor.
+- Update the UI/sample ad dependency from `ads-android 1.0.0` to the published `1.1.4`.
+- Add optional `klipyAdsSource` composite-build wiring to test unpublished local renderer changes with transitive dependencies.
+- Share one retained inline-ad host across the picker, RecyclerView cells and conversation sample; preserve documents during recomposition/viewport updates and release them on disposal.
+- Handle inline HTML and HTTPS source URLs consistently, and avoid converting RecyclerView pixel dimensions to dp twice.
+- Reject stale queued ad/image callbacks after a cell is rebound or recycled.
+- Add opt-in, separately named SDK sample QA installations and on-device ad-host regression coverage.
 ## [0.1.13] - 2026-05-17
 
 - Add richer picker configuration with search visibility, selection confirmation, and item spacing controls.

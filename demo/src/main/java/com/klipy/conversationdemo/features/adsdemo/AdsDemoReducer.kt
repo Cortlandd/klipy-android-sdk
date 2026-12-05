@@ -323,7 +323,16 @@ class AdsDemoReducer(
             title = "Demo inline ad",
             blurPreview = null,
             lowQualityMetaData = MetaData(
-                url = "https://klipy.com/advertisement/api-us-east4/66c29474-5e60-4dd5-a476-7f430f7f7e90",
+                url = """
+                    <!doctype html><html><head>
+                    <meta name="viewport" content="width=device-width,initial-scale=1">
+                    <style>html,body{margin:0;width:100%;height:100%}a{display:flex;
+                    align-items:center;justify-content:space-between;box-sizing:border-box;
+                    width:100%;height:100%;padding:0 12px;background:#ffdf36;color:#181818;
+                    font:600 14px sans-serif;text-decoration:none}</style></head>
+                    <body><a href="https://klipy.com/"><span>Klipy test ad</span>
+                    <span>Open Klipy &#8599;</span></a></body></html>
+                """.trimIndent(),
                 width = 320,
                 height = 50
             ),

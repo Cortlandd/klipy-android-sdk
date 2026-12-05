@@ -22,12 +22,20 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "KLIPY_API_KEY", "\"${klipyApiKey.get()}\"")
     }
 
     buildTypes {
+        debug {
+            if (providers.gradleProperty("klipyLocalQa").orNull == "true") {
+                applicationIdSuffix = ".localads"
+                versionNameSuffix = "-local-ads-routing2"
+                manifestPlaceholders["appLabel"] = "Klipy SDK Chat (Local Ads)"
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

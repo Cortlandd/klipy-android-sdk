@@ -11,6 +11,7 @@ import okhttp3.Response
 import retrofit2.Invocation
 import retrofit2.Response as RetrofitResponse
 import java.util.Locale
+import java.util.concurrent.CancellationException
 
 class ApiCallHelper {
 
@@ -20,13 +21,17 @@ class ApiCallHelper {
     suspend fun <T> makeApiCall(
         apiCall: suspend () -> RetrofitResponse<T>
     ): Result<T> {
-        return kotlin.runCatching {
+        return try {
             val response = apiCall()
             if (response.isSuccessful) {
-                response.body() ?: throw EmptyResponseBodyException()
+                Result.success(response.body() ?: throw EmptyResponseBodyException())
             } else {
                 throw retrofit2.HttpException(response)
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
         }
     }
 }

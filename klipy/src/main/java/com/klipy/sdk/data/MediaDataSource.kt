@@ -27,7 +27,7 @@ internal interface MediaDataSource {
  *
  * Handles:
  * - categories caching
- * - simple paging per filter (auto-increments page on each call)
+ * - simple paging per filter (advances only after a successful response)
  * - mapping DTOs → domain models
  */
 internal class MediaDataSourceImpl(
@@ -51,14 +51,10 @@ internal class MediaDataSourceImpl(
         return apiCallHelper
             .makeApiCall { mediaService.getCategories(locale) }
             .mapCatching { result ->
-                val list = result.data.categories.toMutableList()
-                val mapped = list.map { category ->
-                    Category(
-                        title = category.category,
-                        query = category.query,
-                        previewUrl = category.previewUrl
-                    )
-                }
+                if (!result.result) throw InvalidApiResponseException()
+                // Gson can assign null to a Kotlin non-null field for an absent JSON value.
+                val data = result.data ?: throw InvalidApiResponseException()
+                val mapped = data.categories.map(CategoryDto::toDomain)
                 categoriesByLocale[locale] = mapped
                 mapped
             }
@@ -84,23 +80,22 @@ internal class MediaDataSourceImpl(
             canRequestMoreData = true
             currentRequestKey = requestKey
         }
-        currentPage++
-
         if (!canRequestMoreData) {
             return Result.success(MediaData.EMPTY)
         }
+        val requestedPage = currentPage + 1
 
         return apiCallHelper
             .makeApiCall {
                 when (filter) {
                     RECENT -> mediaService.getRecent(
                         customerId = resolvedOptions.customerId,
-                        page = currentPage,
+                        page = requestedPage,
                         perPage = PER_PAGE
                     )
 
                     TRENDING -> mediaService.getTrending(
-                        page = currentPage,
+                        page = requestedPage,
                         perPage = PER_PAGE,
                         customerId = resolvedOptions.customerId,
                         locale = resolvedOptions.locale,
@@ -109,7 +104,7 @@ internal class MediaDataSourceImpl(
 
                     else -> mediaService.search(
                         query = filter,
-                        page = currentPage,
+                        page = requestedPage,
                         perPage = PER_PAGE,
                         customerId = resolvedOptions.customerId,
                         locale = resolvedOptions.locale,
@@ -119,19 +114,11 @@ internal class MediaDataSourceImpl(
                 }
             }
             .mapCatching { response ->
-                val data = response.data
-                canRequestMoreData = data?.hasNext == true
-
-                MediaData(
-                    mediaItems = data?.data?.mapNotNull { dto ->
-                        mediaItemMapper.mapToDomain(dto)
-                    } ?: emptyList(),
-                    itemMinWidth = data?.meta?.itemMinWidth ?: 0,
-                    adMaxResizePercentage = (data?.meta?.adMaxResizePercentage ?: 0) / 100f
-                )
-            }
-            .onFailure {
-                canRequestMoreData = false
+                val data = response.requireData()
+                val mapped = data.toMediaData()
+                currentPage = requestedPage
+                canRequestMoreData = data.hasNext == true
+                mapped
             }
     }
 
@@ -149,14 +136,22 @@ internal class MediaDataSourceImpl(
                 )
             }
             .mapCatching { response ->
-                val data = response.data
-                MediaData(
-                    mediaItems = data?.data?.mapNotNull(mediaItemMapper::mapToDomain) ?: emptyList(),
-                    itemMinWidth = data?.meta?.itemMinWidth ?: 0,
-                    adMaxResizePercentage = (data?.meta?.adMaxResizePercentage ?: 0) / 100f
-                )
+                response.requireData().toMediaData()
             }
     }
+
+    private fun MediaItemResponseDto.requireData(): DataDto {
+        if (result == false) throw InvalidApiResponseException()
+        val payload = data ?: throw InvalidApiResponseException()
+        if (payload.data == null) throw InvalidApiResponseException()
+        return payload
+    }
+
+    private fun DataDto.toMediaData(): MediaData = MediaData(
+        mediaItems = data.orEmpty().mapNotNull(mediaItemMapper::mapToDomain),
+        itemMinWidth = meta?.itemMinWidth ?: 0,
+        adMaxResizePercentage = (meta?.adMaxResizePercentage ?: 0) / 100f
+    )
 
     override fun reset() {
         currentPage = INITIAL_PAGE
@@ -190,9 +185,6 @@ internal class MediaDataSourceImpl(
         apiCallHelper.makeApiCall {
             mediaService.hideFromRecent(defaultCustomerId, slug)
         }
-
-    private fun String.toCategoryUrl(): String =
-        "https://api.klipy.com/assets/images/category/${this}.png"
 
     private companion object {
         const val INITIAL_PAGE = 0

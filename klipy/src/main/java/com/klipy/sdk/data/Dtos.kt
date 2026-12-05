@@ -188,3 +188,6 @@ class MediaItemDtoDeserializer : JsonDeserializer<MediaItemDto> {
 
 /** Thrown when Retrofit returns a successful response but the body is null. */
 class EmptyResponseBodyException : RuntimeException("Response body was null")
+
+/** A successful HTTP status did not contain a successful, usable API response. */
+class InvalidApiResponseException : RuntimeException("Klipy API returned an unsuccessful or incomplete response")

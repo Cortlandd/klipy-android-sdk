@@ -1,7 +1,6 @@
 package com.klipy.sdk
 
 import android.content.Context
-import com.google.gson.GsonBuilder
 import com.klipy.sdk.data.*
 import com.klipy.sdk.model.Category
 import com.klipy.sdk.model.MediaData
@@ -61,9 +60,7 @@ object KlipySdk {
 
         val client = clientBuilder.build()
 
-        val gson = GsonBuilder()
-            .registerTypeAdapter(MediaItemDto::class.java, MediaItemDtoDeserializer())
-            .create()
+        val gson = createApiGson()
 
         val normalizedBase = "https://api.klipy.com/api/v1/"
         val baseWithKey = normalizedBase + apiKey.trimEnd('/') + "/"

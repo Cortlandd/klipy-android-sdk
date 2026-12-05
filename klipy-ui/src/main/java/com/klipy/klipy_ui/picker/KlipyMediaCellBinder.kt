@@ -14,7 +14,9 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.Target
 import co.kikliko.android.ads_sdk.GIFWebView
-import co.kikliko.android.ads_sdk.KlipyContent
+import com.klipy.klipy_ui.ads.KlipyInlineAdView
+import com.cortlandwalker.klipy_ui.R
+import kotlin.math.roundToInt
 import com.cortlandwalker.klipy_ui.databinding.ItemKlipyMediaBinding
 import com.klipy.klipy_ui.calculateAdCellHeightPx
 import com.klipy.sdk.model.MediaItem
@@ -40,6 +42,9 @@ internal class KlipyMediaCellBinder(
         overrideWidthPx: Int? = null,
         overrideHeightPx: Int? = null
     ) {
+        val token = Any()
+        binding.root.setTag(R.id.klipy_ad_binding_token, token)
+        Glide.with(binding.imageMedia).clear(binding.imageMedia)
         val context = binding.imageMedia.context
         val meta = item.lowQualityMetaData ?: item.highQualityMetaData
         val url = meta?.url
@@ -61,6 +66,7 @@ internal class KlipyMediaCellBinder(
             binding.playIcon.visibility = View.GONE
             binding.adContainer.visibility = View.VISIBLE
             binding.root.post {
+                if (binding.root.getTag(R.id.klipy_ad_binding_token) !== token) return@post
                 updateCellHeights(binding, meta, isAd = true, overrideWidthPx, overrideHeightPx)
                 clearAdContainer(binding)
                 binding.adContainer.visibility = View.VISIBLE
@@ -77,22 +83,15 @@ internal class KlipyMediaCellBinder(
                         ?: calculateAdHeight(binding, renderWidth, meta)
                     ).coerceAtLeast(1)
 
-                val adView = GIFWebView(context).apply {
-                    setBackgroundColor(Color.TRANSPARENT)
+                val adView = KlipyInlineAdView(context).apply {
                     layoutParams = FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
                     )
                 }
                 binding.adContainer.addView(adView)
-                adView.loadContent(
-                    KlipyContent(
-                        isWebView = false,
-                        content = meta.url,
-                        width = renderWidth,
-                        height = renderHeight
-                    )
-                )
+                val density = context.resources.displayMetrics.density
+                adView.bind(meta.url, (renderWidth / density).roundToInt(), (renderHeight / density).roundToInt())
             }
             binding.root.setOnClickListener(null)
             return
@@ -115,6 +114,7 @@ internal class KlipyMediaCellBinder(
                         target: Target<Drawable>?,
                         isFirstResource: Boolean
                     ): Boolean {
+                        if (binding.root.getTag(R.id.klipy_ad_binding_token) !== token) return true
                         binding.itemProgress.visibility = View.GONE
                         binding.imageMedia.visibility = View.INVISIBLE
                         return false
@@ -127,6 +127,7 @@ internal class KlipyMediaCellBinder(
                         dataSource: DataSource?,
                         isFirstResource: Boolean
                     ): Boolean {
+                        if (binding.root.getTag(R.id.klipy_ad_binding_token) !== token) return true
                         binding.skeletonView.visibility = View.GONE
                         binding.itemProgress.visibility = View.GONE
                         binding.imageMedia.visibility = View.VISIBLE
@@ -148,6 +149,7 @@ internal class KlipyMediaCellBinder(
     }
 
     fun recycle(binding: ItemKlipyMediaBinding) {
+        binding.root.setTag(R.id.klipy_ad_binding_token, null)
         Glide.with(binding.imageMedia).clear(binding.imageMedia)
         clearAdContainer(binding)
         binding.root.setOnClickListener(null)
@@ -207,7 +209,9 @@ internal class KlipyMediaCellBinder(
         repeat(binding.adContainer.childCount) {
             val child = binding.adContainer.getChildAt(0)
             binding.adContainer.removeViewAt(0)
-            if (child is GIFWebView) {
+            if (child is KlipyInlineAdView) {
+                child.release()
+            } else if (child is GIFWebView) {
                 child.removeAllViews()
                 child.destroy()
             }

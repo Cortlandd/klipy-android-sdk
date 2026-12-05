@@ -63,6 +63,59 @@ The SDK also sends a standard `User-Agent` header on API requests so Klipy can i
 
 When the device exposes a browser/WebView user agent, the SDK appends it after that identifier for compatibility with Klipy's advertisement and diagnostics flows.
 
+## API response compatibility
+
+Category responses can contain either a string array or an object containing
+`locale` and category records. The SDK accepts both formats. String categories use
+the same label and search query and have no preview image; structured records keep
+their separate labels, queries and preview URLs. Unknown extra fields are ignored.
+
+Failed media requests leave the next page available for retry rather than skipping
+it or permanently ending pagination. Explicit `result: false`, missing media data,
+and malformed category responses return a failed `Result`; a valid empty list is
+still a successful response. Coroutine cancellation propagates to the caller.
+
+## Testing local ad-renderer changes
+
+The core `klipy` module fetches media. `klipy-ui` and the conversation sample render
+ads through `ads-android`. Their normal dependency is now the published `1.1.4`;
+that does not include the unpublished `1.1.5-routing.2` candidate by itself.
+
+To compile this SDK and both samples against a local renderer checkout:
+
+```sh
+./gradlew :klipy:testDebugUnitTest :klipy-ui:testDebugUnitTest \
+  :app:assembleDebug :demo:assembleDebug \
+  -PklipyAdsSource=/absolute/path/to/ads-android -PklipyLocalQa=true
+```
+
+For repeated local builds, put `klipyAdsSource=/absolute/path/to/ads-android` in
+ignored `ads-local.properties`. Command-line `-PklipyAdsSource=...` takes precedence;
+an explicitly empty `-PklipyAdsSource=` selects the published dependency instead.
+Do not commit machine-specific paths or publish a binary built with a private local
+source override as if its dependencies were already released.
+
+The local checkout must include its sibling renderer module/dependencies. The
+composite substitutes `com.gitlab.kikliko:ads-android` with local source; it does not
+publish a new version. AGP versions must match (this checkout uses 8.13.0/Gradle 8.13).
+QA labels are **Klipy SDK Picker (Local Ads)** and **Klipy SDK Chat (Local Ads)**;
+their package IDs end in `.localads`. Normal installations retain their IDs/labels.
+
+`KlipyInlineAd` and `KlipyInlineAdView` share a retained document host. Dimensions
+are dp; RecyclerView pixels are converted once. The host selects inline-HTML vs
+HTTPS-source loading, updates viewport size without reloading identical content,
+and releases its renderer on disposal. Compose hosts key slots by media identity so a
+new ad/auction cannot inherit a previous document merely because its URL matches.
+Recycler bindings reject queued callbacks
+from an older item. They retain the renderer's default intentional-tap/navigation
+policy; no script bridge or automatic-navigation exception is added here.
+
+These UI changes do not install MRAID support into GIFWebView. Experimental
+MraidAdView remains a separate renderer in the local ads candidate. Full MRAID,
+partner keyboard conformance and the optional automatic-mode timer limitation
+remain separate validation work. Candidate link formats are available only when
+the corresponding local ads SDK is actually included in the consuming APK.
+
 ## Migrating From Tenor
 
 Klipy's live migration guidance is straightforward:
