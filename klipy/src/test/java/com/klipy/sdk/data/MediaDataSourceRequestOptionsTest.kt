@@ -7,6 +7,7 @@ import com.klipy.sdk.model.ShareTriggerOptions
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
 
@@ -95,6 +96,39 @@ class MediaDataSourceRequestOptionsTest {
         assertEquals(List(7) { "installation-uuid" }, service.customerIds)
     }
 
+    @Test
+    fun `item lookups omit the unused identifier query`() = runBlocking {
+        val service = RecordingMediaService()
+        val source = dataSource(service)
+
+        source.getItems(ids = listOf("1", "2"), slugs = emptyList()).getOrThrow()
+        source.getItems(ids = emptyList(), slugs = listOf("happy", "hello")).getOrThrow()
+
+        assertEquals(
+            listOf(ItemsRequest(ids = "1,2", slugs = null), ItemsRequest(ids = null, slugs = "happy,hello")),
+            service.itemsRequests
+        )
+    }
+
+    @Test
+    fun `empty item lookups succeed without making a request`() = runBlocking {
+        val service = RecordingMediaService()
+        val data = dataSource(service).getItems(ids = emptyList(), slugs = emptyList()).getOrThrow()
+
+        assertTrue(data.mediaItems.isEmpty())
+        assertTrue(service.itemsRequests.isEmpty())
+    }
+
+    @Test
+    fun `item lookups with both identifier forms fail before making a request`() = runBlocking {
+        val service = RecordingMediaService()
+        val result = dataSource(service).getItems(ids = listOf("1"), slugs = listOf("happy"))
+
+        assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+        assertEquals("Provide either ids or slugs, not both", result.exceptionOrNull()?.message)
+        assertTrue(service.itemsRequests.isEmpty())
+    }
+
     private fun dataSource(service: RecordingMediaService, customerId: String? = null): MediaDataSourceImpl =
         MediaDataSourceImpl(
             apiCallHelper = apiCallHelper,
@@ -115,6 +149,7 @@ class MediaDataSourceRequestOptionsTest {
         var lastRecentRequest: RecentRequest? = null
         var lastSharedSlug: String? = null
         var lastShareRequest: TriggerViewRequestDto? = null
+        val itemsRequests = mutableListOf<ItemsRequest>()
 
         override suspend fun getCategories(locale: String?): Response<CategoriesResponseDto> {
             lastCategoriesLocale = locale
@@ -169,8 +204,10 @@ class MediaDataSourceRequestOptionsTest {
             return emptyMediaResponse()
         }
 
-        override suspend fun getItems(ids: String, slugs: String): Response<MediaItemResponseDto> =
-            emptyMediaResponse()
+        override suspend fun getItems(ids: String?, slugs: String?): Response<MediaItemResponseDto> {
+            itemsRequests += ItemsRequest(ids, slugs)
+            return emptyMediaResponse()
+        }
 
         override suspend fun triggerShare(
             slug: String,
@@ -231,4 +268,6 @@ class MediaDataSourceRequestOptionsTest {
         val page: Int,
         val perPage: Int
     )
+
+    private data class ItemsRequest(val ids: String?, val slugs: String?)
 }

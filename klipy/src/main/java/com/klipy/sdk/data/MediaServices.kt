@@ -41,8 +41,8 @@ interface MediaService {
     ): Response<MediaItemResponseDto>
 
     suspend fun getItems(
-        @Query("ids") ids: String,
-        @Query("slugs") slugs: String,
+        @Query("ids") ids: String?,
+        @Query("slugs") slugs: String?,
     ): Response<MediaItemResponseDto>
 
     suspend fun triggerShare(
@@ -108,8 +108,8 @@ interface GifService : MediaService {
 
     @GET("gifs/items")
     override suspend fun getItems(
-        @Query("ids") ids: String,
-        @Query("slugs") slugs: String,
+        @Query("ids") ids: String?,
+        @Query("slugs") slugs: String?,
     ): Response<MediaItemResponseDto>
 
     @POST("gifs/share/{slug}")
@@ -179,8 +179,8 @@ interface StickersService : MediaService {
 
     @GET("stickers/items")
     override suspend fun getItems(
-        @Query("ids") ids: String,
-        @Query("slugs") slugs: String,
+        @Query("ids") ids: String?,
+        @Query("slugs") slugs: String?,
     ): Response<MediaItemResponseDto>
 
     @POST("stickers/share/{slug}")
@@ -250,8 +250,8 @@ interface ClipsService : MediaService {
 
     @GET("clips/items")
     override suspend fun getItems(
-        @Query("ids") ids: String,
-        @Query("slugs") slugs: String,
+        @Query("ids") ids: String?,
+        @Query("slugs") slugs: String?,
     ): Response<MediaItemResponseDto>
 
     @POST("clips/share/{slug}")
@@ -321,8 +321,8 @@ interface MemesService : MediaService {
 
     @GET("static-memes/items")
     override suspend fun getItems(
-        @Query("ids") ids: String,
-        @Query("slugs") slugs: String,
+        @Query("ids") ids: String?,
+        @Query("slugs") slugs: String?,
     ): Response<MediaItemResponseDto>
 
     @POST("static-memes/share/{slug}")

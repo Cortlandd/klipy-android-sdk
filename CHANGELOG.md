@@ -4,6 +4,18 @@ This changelog tracks the Klipy Android SDK release history and the commit-level
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-15
+
+- Add an explicit API-root factory overload for Playground or other API roots, while preserving
+  both existing factory signatures and their Production defaults.
+- Decode current clip thumbnail and video fields alongside legacy clip responses, preserving
+  the existing clip DTO constructor and copy signatures.
+- Omit unused item-lookup query parameters and reject requests combining IDs with slugs.
+- Treat explicit unsuccessful or malformed mutation results as failures while preserving
+  legacy acknowledgements, HTTP/transport errors, and cancellation behavior.
+- Verify every media endpoint's request contract across all four media families and both API
+  environments, and replay captured live read responses through SDK decoding and mapping.
+
 ## [0.1.14] - 2026-12-04
 
 - Add client-wide customer identity and an advertising-ID opt-out while preserving the existing factory overload.

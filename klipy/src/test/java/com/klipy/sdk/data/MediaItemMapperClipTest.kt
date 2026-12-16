@@ -88,4 +88,71 @@ class MediaItemMapperClipTest {
         assertEquals("https://cdn.example.com/clip/preview.mp4", result.lowQualityMetaData?.url)
         assertEquals("https://cdn.example.com/clip/preview.mp4", result.highQualityMetaData?.url)
     }
+
+    @Test
+    fun `current clip responses map thumbnail and video URLs with their format dimensions`() {
+        val dto = decodeClip("""{
+            "slug":"current-clip",
+            "title":"Current clip",
+            "type":"clip",
+            "file":{
+                "url":"https://cdn.example.com/current/video.mp4",
+                "thumbnail_url":"https://cdn.example.com/current/thumbnail.gif",
+                "thumbnail_url_webp":"https://cdn.example.com/current/thumbnail.webp"
+            },
+            "file_meta":{
+                "gif":{"width":200,"height":150},
+                "webp":{"width":240,"height":180},
+                "mp4":{"width":400,"height":300}
+            }
+        }""")
+
+        val result = requireNotNull(mapper.mapToDomain(dto))
+
+        assertEquals("current-clip", result.id)
+        assertEquals(MediaType.CLIP, result.mediaType)
+        assertEquals("https://cdn.example.com/current/thumbnail.gif", result.lowQualityMetaData?.url)
+        assertEquals(200, result.lowQualityMetaData?.width)
+        assertEquals(150, result.lowQualityMetaData?.height)
+        assertEquals("https://cdn.example.com/current/video.mp4", result.highQualityMetaData?.url)
+        assertEquals(400, result.highQualityMetaData?.width)
+        assertEquals(300, result.highQualityMetaData?.height)
+    }
+
+    @Test
+    fun `current clip responses can render a WebP thumbnail without GIF or video assets`() {
+        val dto = decodeClip("""{
+            "slug":"webp-only-clip",
+            "type":"clip",
+            "file":{"thumbnail_url_webp":"https://cdn.example.com/current/thumbnail.webp"},
+            "file_meta":{"webp":{"width":240,"height":180}}
+        }""")
+
+        val result = requireNotNull(mapper.mapToDomain(dto))
+
+        assertEquals("https://cdn.example.com/current/thumbnail.webp", result.lowQualityMetaData?.url)
+        assertEquals(240, result.lowQualityMetaData?.width)
+        assertEquals(180, result.lowQualityMetaData?.height)
+        assertEquals(result.lowQualityMetaData, result.highQualityMetaData)
+    }
+
+    @Test
+    fun `current clip responses can render the video when thumbnail assets are absent`() {
+        val dto = decodeClip("""{
+            "slug":"video-only-clip",
+            "type":"clip",
+            "file":{"url":"https://cdn.example.com/current/video.mp4"},
+            "file_meta":{"mp4":{"width":400,"height":300}}
+        }""")
+
+        val result = requireNotNull(mapper.mapToDomain(dto))
+
+        assertEquals("https://cdn.example.com/current/video.mp4", result.lowQualityMetaData?.url)
+        assertEquals(400, result.lowQualityMetaData?.width)
+        assertEquals(300, result.lowQualityMetaData?.height)
+        assertEquals(result.lowQualityMetaData, result.highQualityMetaData)
+    }
+
+    private fun decodeClip(json: String): MediaItemDto.ClipMediaItemDto =
+        createApiGson().fromJson(json, MediaItemDto::class.java) as MediaItemDto.ClipMediaItemDto
 }

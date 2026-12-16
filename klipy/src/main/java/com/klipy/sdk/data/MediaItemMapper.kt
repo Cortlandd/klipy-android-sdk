@@ -21,8 +21,9 @@ internal class MediaItemMapperImpl : MediaItemMapper {
         return when (data) {
             is MediaItemDto.ClipMediaItemDto -> {
                 val slug = data.slug?.takeIf { it.isNotBlank() } ?: return null
-                val selectorMeta = data.fileMeta?.gif?.toDomain(data.file?.gif)
-                val previewMeta = data.fileMeta?.mp4?.toDomain(data.file?.mp4)
+                val selectorMeta = data.fileMeta?.gif?.toDomain(data.file?.gif ?: data.file?.thumbnailUrl)
+                    ?: data.fileMeta?.webp?.toDomain(data.file?.webp ?: data.file?.thumbnailUrlWebp)
+                val previewMeta = data.fileMeta?.mp4?.toDomain(data.file?.mp4 ?: data.file?.url)
                 val lowMeta = selectorMeta ?: previewMeta
                 val highMeta = previewMeta ?: selectorMeta
 

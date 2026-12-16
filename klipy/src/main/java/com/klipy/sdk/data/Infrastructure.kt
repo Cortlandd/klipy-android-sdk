@@ -34,6 +34,16 @@ class ApiCallHelper {
             Result.failure(error)
         }
     }
+
+    /** Legacy acknowledgement bodies remain valid, but a declared result must be true. */
+    internal suspend fun makeMutationCall(
+        apiCall: suspend () -> RetrofitResponse<Any>
+    ): Result<Any> = makeApiCall(apiCall).mapCatching { body ->
+        if (body is Map<*, *> && body.containsKey("result") && body["result"] != true) {
+            throw InvalidApiResponseException()
+        }
+        body
+    }
 }
 
 interface AdvertisingInfoProvider {

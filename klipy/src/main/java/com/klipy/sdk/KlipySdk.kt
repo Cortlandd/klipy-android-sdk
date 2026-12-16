@@ -7,11 +7,15 @@ import com.klipy.sdk.model.MediaData
 import com.klipy.sdk.model.MediaRequestOptions
 import com.klipy.sdk.model.MediaType
 import com.klipy.sdk.model.ShareTriggerOptions
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+
+private const val ProductionApiRoot = "https://api.klipy.com/api/v1/"
 
 /**
  * Entry point for creating a Klipy client / repository.
@@ -30,7 +34,7 @@ object KlipySdk {
         context: Context,
         apiKey: String,
         enableLogging: Boolean = false
-    ): KlipyRepository = create(context, apiKey, KlipyClientConfig(), enableLogging)
+    ): KlipyRepository = create(context, apiKey, ProductionApiRoot, KlipyClientConfig(), enableLogging)
 
     /** Create a client with an installation identity and explicit advertising-ID behavior. */
     @JvmStatic
@@ -38,6 +42,19 @@ object KlipySdk {
         context: Context,
         apiKey: String,
         config: KlipyClientConfig,
+        enableLogging: Boolean = false
+    ): KlipyRepository = create(context, apiKey, ProductionApiRoot, config, enableLogging)
+
+    /**
+     * Create a client for an explicit API root, before the API-key path segment.
+     * For example, use `https://api-playground.klipy.com/api/v1/` with a Playground key.
+     */
+    @JvmStatic
+    fun create(
+        context: Context,
+        apiKey: String,
+        baseApiUrl: String,
+        config: KlipyClientConfig = KlipyClientConfig(),
         enableLogging: Boolean = false
     ): KlipyRepository {
         val appContext = context.applicationContext
@@ -75,11 +92,8 @@ object KlipySdk {
 
         val gson = createApiGson()
 
-        val normalizedBase = "https://api.klipy.com/api/v1/"
-        val baseWithKey = normalizedBase + apiKey.trimEnd('/') + "/"
-
         val retrofit = Retrofit.Builder()
-            .baseUrl(baseWithKey)
+            .baseUrl(apiBaseUrl(apiKey, baseApiUrl))
             .client(client)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
@@ -108,6 +122,14 @@ object KlipySdk {
             mediaDataSourceSelector = selector,
             screenMeasurementsProvider = screenMeasurementsProvider
         )
+    }
+
+    internal fun apiBaseUrl(apiKey: String, baseApiUrl: String = ProductionApiRoot): HttpUrl {
+        val normalizedBase = if (baseApiUrl.endsWith('/')) baseApiUrl else "$baseApiUrl/"
+        return normalizedBase.toHttpUrl().newBuilder()
+            .addPathSegment(apiKey.trimEnd('/'))
+            .addPathSegment("")
+            .build()
     }
 
     /**

@@ -32,9 +32,9 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.14")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.15")
     // If you want the ready-made picker fragment, klipy-ui already depends on klipy.
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.15")
 }
 ```
 Or
@@ -83,6 +83,23 @@ This avoids reading Android ID when a customer ID is supplied and avoids queryin
 the advertising-ID service when disabled. Existing factory calls retain their
 previous defaults. The SDK no longer invents birth year, gender or app version.
 
+## API environments
+
+The explicit-root overload added in `0.1.15` supports a Playground client with its matching key:
+
+```kotlin
+val playgroundRepository = KlipySdk.create(
+    context = context,
+    apiKey = playgroundAppKey,
+    baseApiUrl = "https://api-playground.klipy.com/api/v1/",
+    config = KlipyClientConfig(collectAdvertisingId = false)
+)
+```
+
+The root excludes the key and may include a trailing slash. Each repository keeps its own
+root, key, and caches. Existing factory calls continue to use
+`https://api.klipy.com/api/v1/` and preserve their current signatures.
+
 ## API response compatibility
 
 Category responses can contain either a string array or an object containing
@@ -94,6 +111,10 @@ Failed media requests leave the next page available for retry rather than skippi
 it or permanently ending pagination. Explicit `result: false`, missing media data,
 and malformed category responses return a failed `Result`; a valid empty list is
 still a successful response. Coroutine cancellation propagates to the caller.
+
+Clip responses support both legacy media fields and current thumbnail/video fields. Item
+lookup sends IDs or slugs, omitting the unused parameter. Share, view, report, and recent-hide
+calls also reject explicit unsuccessful or malformed action results.
 
 ## Testing local ad-renderer changes
 

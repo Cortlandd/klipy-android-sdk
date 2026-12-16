@@ -105,7 +105,15 @@ data class ClipFileDto(
     val mp4: String? = null,
     @SerializedName("webp")
     val webp: String? = null
-)
+) {
+    // Wire-only fields preserve the existing constructor, component and copy signatures.
+    @SerializedName("url")
+    val url: String? = null
+    @SerializedName("thumbnail_url")
+    val thumbnailUrl: String? = null
+    @SerializedName("thumbnail_url_webp")
+    val thumbnailUrlWebp: String? = null
+}
 
 /**
  * Polymorphic media item for parsing JSON.

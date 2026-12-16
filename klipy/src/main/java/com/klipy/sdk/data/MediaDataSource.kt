@@ -127,12 +127,15 @@ internal class MediaDataSourceImpl(
         slugs: List<String>
     ): Result<MediaData> {
         if (ids.isEmpty() && slugs.isEmpty()) return Result.success(MediaData.EMPTY)
+        if (ids.isNotEmpty() && slugs.isNotEmpty()) {
+            return Result.failure(IllegalArgumentException("Provide either ids or slugs, not both"))
+        }
 
         return apiCallHelper
             .makeApiCall {
                 mediaService.getItems(
-                    ids = ids.joinToString(","),
-                    slugs = slugs.joinToString(",")
+                    ids = ids.takeIf { it.isNotEmpty() }?.joinToString(","),
+                    slugs = slugs.takeIf { it.isNotEmpty() }?.joinToString(",")
                 )
             }
             .mapCatching { response ->
@@ -160,7 +163,7 @@ internal class MediaDataSourceImpl(
     }
 
     override suspend fun triggerShare(slug: String, options: ShareTriggerOptions): Result<Any> =
-        apiCallHelper.makeApiCall {
+        apiCallHelper.makeMutationCall {
             val resolvedOptions = options.resolve(defaultCustomerId)
             mediaService.triggerShare(
                 slug,
@@ -172,17 +175,17 @@ internal class MediaDataSourceImpl(
         }
 
     override suspend fun triggerView(slug: String): Result<Any> =
-        apiCallHelper.makeApiCall {
+        apiCallHelper.makeMutationCall {
             mediaService.triggerView(slug, TriggerViewRequestDto(defaultCustomerId))
         }
 
     override suspend fun report(slug: String, reason: String): Result<Any> =
-        apiCallHelper.makeApiCall {
+        apiCallHelper.makeMutationCall {
             mediaService.report(slug, ReportRequestDto(defaultCustomerId, reason))
         }
 
     override suspend fun hideFromRecent(slug: String): Result<Any> =
-        apiCallHelper.makeApiCall {
+        apiCallHelper.makeMutationCall {
             mediaService.hideFromRecent(defaultCustomerId, slug)
         }
 

@@ -50,8 +50,8 @@ Add dependencies:
 
 ```kotlin
 dependencies {
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.14")
-    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.14")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy:0.1.15")
+    implementation("com.github.Cortlandd.klipy-android-sdk:klipy-ui:0.1.15")
 }
 ```
 
@@ -78,11 +78,26 @@ Parameters:
 - `enableLogging`
   Enables BASIC-level OkHttp logging.
 
-The SDK does not expose a configurable `baseApiUrl`. It always uses Klipy’s production API host:
+Existing factory overloads use Klipy’s production API root:
 
 `https://api.klipy.com/api/v1/`
 
-That keeps integrator setup simpler and avoids drift from the supported platform endpoint.
+The explicit-root overload added in `0.1.15` supports Playground. Pass its API root and the matching key:
+
+```kotlin
+val playgroundRepo = KlipySdk.create(
+    context = applicationContext,
+    apiKey = "YOUR_PLAYGROUND_KLIPY_API_KEY",
+    baseApiUrl = "https://api-playground.klipy.com/api/v1/",
+    enableLogging = true
+)
+```
+
+`baseApiUrl` is the API root before the key; a trailing slash is optional. The SDK appends the
+key as one URL path segment. The overload also accepts `config = KlipyClientConfig(...)` for
+client identity and advertising-ID settings. These settings belong to each repository instance;
+create a separate repository for each root/key pair when switching environments. Existing
+factory signatures and their Production defaults remain available.
 
 ## Configure the Shared UI Repository
 
@@ -124,6 +139,10 @@ val items = repo.getItems(
     slugs = emptyList()
 )
 ```
+
+Provide IDs or slugs for item lookup, with the unused list empty. The SDK omits the unused
+query parameter; supplying both nonempty lists returns a failed `Result` without a request.
+Two empty lists return an empty result without a request.
 
 There is also a generic content surface:
 
@@ -255,6 +274,10 @@ repo.triggerShare(
     )
 )
 ```
+
+Share, view, report, and hide-from-recent operations return failures for non-2xx responses,
+empty response bodies, and explicit unsuccessful or malformed `result` fields. Legacy
+acknowledgements without a `result` field remain supported. Cancellation propagates to the caller.
 
 ## Data Model Notes
 
